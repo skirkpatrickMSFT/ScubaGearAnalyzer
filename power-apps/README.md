@@ -165,8 +165,9 @@ Enter formulas in the **formula bar at the top of Studio**, as described above. 
 ### Part 1 — Add the guidance to the detail panel
 
 1. Select `lblDetailReport` and set **Y** `170`, **Height** `80`, **Size** `11`. This makes room underneath it.
-2. Delete the old **Get Remediation Steps** button and the HTML text control under it (`btnRemediation`, `htmlRemediation`).
-   The new "How to fix" already includes the baseline's own steps, so they are no longer needed.
+2. Delete the old remediation and docs controls: the **Get Remediation Steps** button and the HTML text control under it
+   (`btnRemediation`, `htmlRemediation`), and the **View MS Learn Docs** button with its label (`lblDocs`). The new
+   "How to fix" already includes the baseline's own steps and links, so they are no longer needed.
 3. **Insert** → search **HTML text** and add it. Set **X** `895`, **Y** `255`, **Width** `450`, **Height** `310`, rename it
    `htmlFix`, and set **Visible** to `varShowDetail`.
 4. Select `htmlFix`, property **HtmlText**, and paste:
@@ -175,8 +176,6 @@ Enter formulas in the **formula bar at the top of Studio**, as described above. 
    ```
    The `Substitute` calls stop characters such as `>` in the text being read as HTML, and `white-space:pre-wrap` keeps the
    line breaks and the indentation of the YAML. The box scrolls when the text is long.
-5. Move the **View MS Learn Docs** button to **X** `895`, **Y** `575`, and the docs label (`lblDocs`) to **X** `895`,
-   **Y** `625`, **Height** `120`.
 
 ### Part 2 — (Optional) Show the diagnosis in the list
 
@@ -748,41 +747,22 @@ ForAll(
 
 6. **Insert** → **Text label** → set:
    - **Text**: `If(varShowDetail, Text(varSelectedControl.reportDetails), "")`
-   - **X**: `895`, **Y**: `175`, **Width**: `450`, **Height**: `150`
-   - **Size**: `12`, **Color**: `RGBA(169, 169, 169, 1)`
+   - **X**: `895`, **Y**: `170`, **Width**: `450`, **Height**: `80`
+   - **Size**: `11`, **Color**: `RGBA(169, 169, 169, 1)`
    - **Visible**: `varShowDetail`
    - Rename to `lblDetailReport`
 
-7. **Insert** → **Button** → set:
-   - **Text**: `"Get Remediation Steps"`
-   - **X**: `895`, **Y**: `340`, **Width**: `220`, **Height**: `40`
-   - **Fill**: `RGBA(0, 120, 212, 1)`, **Color**: `RGBA(255, 255, 255, 1)`
+7. **Insert** → search **HTML text** → set:
+   - **HtmlText**:
+     ```
+     If(varShowDetail && !IsBlank(varSelectedControl.whyFailing), Concatenate("<div style='overflow-y:auto;height:100%;white-space:pre-wrap;font-size:12px;color:#323130;'>", "<b style='color:#D13438;'>Why it is failing</b>", Char(10), Substitute(Substitute(Substitute(varSelectedControl.whyFailing, "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), Char(10), Char(10), "<b style='color:#107C10;'>How to fix</b>", Char(10), Substitute(Substitute(Substitute(varSelectedControl.howToFix, "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "</div>"), "")
+     ```
+   - **X**: `895`, **Y**: `255`, **Width**: `450`, **Height**: `450`
    - **Visible**: `varShowDetail`
-   - **OnSelect**: `Set(varRemediation, APIScubaGearAnalyzer.GetRemediation(Text(varSelectedControl.controlId)))`
-   - Rename to `btnRemediation`
+   - Rename to `htmlFix`
 
-8. **Insert** → search **HTML text** → set:
-   - **HtmlText**: `If(!IsBlank(varRemediation), "<div style='overflow-y:auto;height:100%;font-size:11px;color:rgb(169,169,169);'>" & Substitute(Text(varRemediation.implementation), Char(10), "<br>") & "</div>", "")`
-   - **X**: `895`, **Y**: `390`, **Width**: `450`, **Height**: `250`
-   - **Visible**: `varShowDetail`
-   - Rename to `htmlRemediation`
-
-9. **Insert** → **Button** → set:
-   - **Text**: `"View MS Learn Docs"`
-   - **X**: `1130`, **Y**: `340`, **Width**: `220`, **Height**: `40`
-   - **Fill**: `RGBA(16, 124, 16, 1)`, **Color**: `RGBA(255, 255, 255, 1)`
-   - **Visible**: `varShowDetail`
-   - **OnSelect**: `Set(varControlDocs, APIScubaGearAnalyzer.GetControlDocs(Text(varSelectedControl.controlId), false))`
-
-10. **Insert** → **Text label** → set:
-    - **Text**: `If(!IsBlank(varControlDocs), "MS Learn Docs (" & Text(varControlDocs.count) & " found):" & Char(10) & Concat(varControlDocs.urls, Value, Char(10)), "")`
-    - **X**: `895`, **Y**: `650`, **Width**: `450`, **Height**: `100`
-    - **Size**: `11`, **Color**: `RGBA(0, 120, 212, 1)`
-    - **Visible**: `varShowDetail`
-    - Rename to `lblDocs`
-
-> **Want a "Why it is failing / How to fix" box?** Follow **UPGRADE: Add "Why it is failing" and "How to fix" to the
-> Controls screen** near the top of this guide. It replaces steps 7 and 8 above and uses the same panel.
+   This box explains **why** the control is not passing and **how to fix** it. The text is built without AI from the
+   report and the CISA baseline, and it includes the baseline's own steps, licensing and links.
 
 ### Step 23 — SAVE
 
@@ -1078,7 +1058,7 @@ Set(varIsLoaded, true)
 7. Click **Controls** button in the header → navigate to Screen 2
 8. You should see 10 controls listed with status icons
 9. Click on a control → detail panel opens on the right
-10. Click **Get Remediation Steps** → remediation text appears
+10. Select a failing control → **Why it is failing** and **How to fix** appear in the detail panel
 11. Click **Chat** → navigate to Screen 3
 12. Type: `Which controls failed?` → click **Send**
 13. AI should respond referencing MS.AAD.7.3v1 and MS.AAD.3.4v1
