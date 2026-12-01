@@ -46,7 +46,7 @@ const cell = (s: string): string => s.replace(/\|/g, '\\|');
 
 // ── Conditional Access evidence ─────────────────────────────
 
-function stateLabel(state: string): string {
+export function stateLabel(state: string): string {
   switch (state.toLowerCase()) {
     case 'enabled':
       return 'enabled';
@@ -100,12 +100,12 @@ function approvedSets(ctx: ExclusionContext): { users: Set<string>; groups: Set<
   return { users, groups };
 }
 
-interface UnapprovedExclusions {
+export interface UnapprovedExclusions {
   users: string[];
   groups: string[];
 }
 
-function unapprovedFor(p: ConditionalAccessPolicySummary, ctx: ExclusionContext): UnapprovedExclusions {
+export function unapprovedFor(p: ConditionalAccessPolicySummary, ctx: ExclusionContext): UnapprovedExclusions {
   const approved = approvedSets(ctx);
   return {
     users: p.excludeUsers.filter((u) => !approved.users.has(u.toLowerCase())),

@@ -27,7 +27,7 @@ Power Apps / Copilot Studio
 
 | Function | Method | Route | Description |
 |----------|--------|-------|-------------|
-| **parse-results** | POST | `/api/parse-results` | Accepts raw ScubaGear JSON (TestResults or ScubaResults format), parses all controls, computes pass/fail summary, product breakdown, and chat context. This is the primary entry point when users paste JSON directly. |
+| **parse-results** | POST | `/api/parse-results` | Accepts raw ScubaGear JSON (TestResults or ScubaResults format), parses all controls, computes pass/fail summary, product breakdown, and chat context. Each control also carries deterministic (non-AI) `whyFailing` / `howToFix` / `fixSummary` / `fixType` / `quickWin` guidance built from the report and the baseline. This is the primary entry point when users paste JSON directly. |
 | **chat** | POST | `/api/chat` | LLM-powered compliance assistant (OpenAI or Azure OpenAI) with function-calling. Grounded on CISA baseline data and Microsoft Learn. Accepts a user message, optional assessment context from a parsed report, and conversation history. |
 
 ### Baseline (CISA ScubaGear policy data)

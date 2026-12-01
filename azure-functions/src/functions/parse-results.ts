@@ -10,7 +10,8 @@
  */
 
 import { app, HttpRequest, HttpResponseInit, InvocationContext } from '@azure/functions';
-import { detectAndParse, computeSummary, buildChatContext, buildProductBreakdown, extractExclusionContext, getControlExclusionNote, detectReportVersion, annotateBaselineStatus, PRODUCT_DISPLAY_NAMES } from '../shared/scubagear-parser.js';
+import { detectAndParse, computeSummary, buildChatContext, buildProductBreakdown, extractExclusionContext, detectReportVersion, annotateBaselineStatus } from '../shared/scubagear-parser.js';
+import { buildControlsList } from '../shared/controls-list.js';
 import { compareToBaseline } from '../shared/baseline-changes.js';
 import type { ScubaProduct } from '../shared/types.js';
 
@@ -51,28 +52,8 @@ app.http('parse-results', {
       // Build product breakdown for Power Apps dashboard
       const productBreakdown = buildProductBreakdown(summary);
 
-      // Build controls list for Power Apps gallery/table
-      const controlsList = controls.map((c) => {
-        const excNote = getControlExclusionNote(c.controlId, exclusionContext);
-        return {
-          controlId: c.controlId,
-          product: c.product,
-          productDisplayName: PRODUCT_DISPLAY_NAMES[c.product] || c.product,
-          section: c.section,
-          status: c.status,
-          criticality: c.criticality,
-          reportDetails: c.reportDetails.slice(0, 500),
-          requirementMet: c.requirementMet,
-          isOmitted: c.isOmitted || false,
-          isIncorrectResult: c.isIncorrectResult || false,
-          actualValue: c.actualValue ? c.actualValue.slice(0, 8000) : '',
-          hasExclusions: excNote.length > 0,
-          exclusionNote: excNote,
-          baselineStatus: c.baselineStatus || 'current',
-          baselineNote: c.baselineNote || '',
-          replacedBy: c.replacedBy ? c.replacedBy.join(', ') : '',
-        };
-      });
+      // Build controls list for Power Apps gallery/table, with why / how-to-fix guidance
+      const controlsList = buildControlsList(controls, exclusionContext);
 
       return {
         status: 200,

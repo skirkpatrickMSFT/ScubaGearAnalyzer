@@ -445,6 +445,12 @@ export function extractExclusionContext(data: unknown): ExclusionContext | null 
         hasDeviceCodeFlowCondition: String(authFlows?.TransferMethods || '').toLowerCase().includes('devicecode'),
         includeApps: Array.isArray(apps?.IncludeApplications) ? apps!.IncludeApplications.map(String) : [],
         excludeAppCount: Array.isArray(apps?.ExcludeApplications) ? apps!.ExcludeApplications.length : 0,
+        excludeRoles: Array.isArray(users?.ExcludeRoles) ? users!.ExcludeRoles.map(String) : [],
+        authStrengthCombinations: Array.isArray(authStrength?.AllowedCombinations)
+          ? (authStrength!.AllowedCombinations as unknown[]).map(String)
+          : [],
+        includeUserActions: Array.isArray(apps?.IncludeUserActions) ? apps!.IncludeUserActions.map(String) : [],
+        grantOperator: grantControls?.Operator ? String(grantControls.Operator) : '',
         category: 'other', // computed below
       };
       capSummary.category = classifyPolicy(capSummary);

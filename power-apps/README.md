@@ -141,6 +141,68 @@ Pass + Fail + Manual + Warning should equal Total.
 
 ---
 
+## UPGRADE: Add "Why it is failing" and "How to fix" to the Controls screen
+
+Every control in the analysed report now comes back with plain-text guidance that is built **without AI**, from the
+ScubaGear result, the Conditional Access policies in the report and the CISA baseline. The fields are on each row of
+`colControls`:
+
+| Field | What it holds |
+|---|---|
+| `whyFailing` | The diagnosis: what is required, what ScubaGear found, and for Conditional Access the closest policy and exactly what is wrong with it |
+| `howToFix` | Numbered steps, ready-to-paste ScubaGear config (for example `CapExclusions`), the CISA baseline steps, licensing and links |
+| `fixSummary` | A one-line version of the diagnosis |
+| `fixType` | A short category: `Approve or remove exclusion`, `Edit policy`, `Create policy`, `Add to ScubaGear config`, `Change tenant setting`, `Manual check`, … |
+| `quickWin` | `true` when ScubaGear says one config change would make the control pass |
+
+Passing controls have empty guidance. Manual, third-party, errored and omitted controls get guidance that fits their status.
+
+**Do the same three "before you start" items as the dashboard upgrade** (publish the function, update the connector, remove
+and re-add the connector in the **Data** panel). The new fields do not exist until you do. Then click **Analyse Results** again.
+
+Enter formulas in the **formula bar at the top of Studio**, as described above. Work on the **Controls** screen (`scrControls`).
+
+### Part 1 — Add the guidance to the detail panel
+
+1. Select `lblDetailReport` and set **Y** `170`, **Height** `80`, **Size** `11`. This makes room underneath it.
+2. Delete the old **Get Remediation Steps** button and the HTML text control under it (`btnRemediation`, `htmlRemediation`).
+   The new "How to fix" already includes the baseline's own steps, so they are no longer needed.
+3. **Insert** → search **HTML text** and add it. Set **X** `895`, **Y** `255`, **Width** `450`, **Height** `310`, rename it
+   `htmlFix`, and set **Visible** to `varShowDetail`.
+4. Select `htmlFix`, property **HtmlText**, and paste:
+   ```
+   If(varShowDetail && !IsBlank(varSelectedControl.whyFailing), Concatenate("<div style='overflow-y:auto;height:100%;white-space:pre-wrap;font-size:12px;color:#323130;'>", "<b style='color:#D13438;'>Why it is failing</b>", Char(10), Substitute(Substitute(Substitute(varSelectedControl.whyFailing, "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), Char(10), Char(10), "<b style='color:#107C10;'>How to fix</b>", Char(10), Substitute(Substitute(Substitute(varSelectedControl.howToFix, "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "</div>"), "")
+   ```
+   The `Substitute` calls stop characters such as `>` in the text being read as HTML, and `white-space:pre-wrap` keeps the
+   line breaks and the indentation of the YAML. The box scrolls when the text is long.
+5. Move the **View MS Learn Docs** button to **X** `895`, **Y** `575`, and the docs label (`lblDocs`) to **X** `895`,
+   **Y** `625`, **Height** `120`.
+
+### Part 2 — (Optional) Show the diagnosis in the list
+
+In the controls gallery:
+- `lblDetails` **Text**, to show the one-line diagnosis instead of the raw ScubaGear message when there is one:
+  ```
+  If(IsBlank(ThisItem.fixSummary), Left(ThisItem.reportDetails, 200), ThisItem.fixSummary)
+  ```
+- `lblControlId` **Text**, to mark controls that are one config change away from passing:
+  ```
+  ThisItem.controlId & If(ThisItem.quickWin, "  ⚡", "")
+  ```
+
+### Part 3 — Save and test
+
+Press **Ctrl+S**, then **F5**, run **Analyse Results**, open **Controls** and select a failing control. The panel should
+show **Why it is failing** and **How to fix**. If it stays blank for every control, the connector was not refreshed: repeat the
+three "before you start" items.
+
+> **Note on scope.** The guidance is a diagnosis from the data in the report, so it is only as detailed as that data.
+> For Conditional Access it can name the closest policy and what is missing because the report contains the policies;
+> for other products it explains what ScubaGear found and points to the exact baseline steps. It does not change anything
+> in your tenant.
+
+---
+
 ## OPTION B: Build from Scratch
 
 Step-by-step build guide. Every click, every property, every formula.
@@ -718,6 +780,9 @@ ForAll(
     - **Size**: `11`, **Color**: `RGBA(0, 120, 212, 1)`
     - **Visible**: `varShowDetail`
     - Rename to `lblDocs`
+
+> **Want a "Why it is failing / How to fix" box?** Follow **UPGRADE: Add "Why it is failing" and "How to fix" to the
+> Controls screen** near the top of this guide. It replaces steps 7 and 8 above and uses the same panel.
 
 ### Step 23 — SAVE
 

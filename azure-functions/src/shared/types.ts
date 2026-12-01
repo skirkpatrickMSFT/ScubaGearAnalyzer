@@ -218,6 +218,14 @@ export interface ConditionalAccessPolicySummary {
   includeApps: string[];
   /** Number of applications explicitly excluded */
   excludeAppCount: number;
+  /** Directory roles excluded from the policy; ScubaGear requires none. */
+  excludeRoles: string[];
+  /** Authentication methods allowed by the policy's authentication strength. */
+  authStrengthCombinations: string[];
+  /** User actions the policy targets instead of apps (e.g. urn:user:registersecurityinfo). */
+  includeUserActions: string[];
+  /** How multiple grant controls combine ("OR" / "AND"). */
+  grantOperator: string;
   /** Computed category for control-to-policy mapping */
   category: CAPCategory;
 }

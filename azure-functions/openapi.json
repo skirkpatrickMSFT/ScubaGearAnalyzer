@@ -720,7 +720,12 @@
               "exclusionNote": { "type": "string", "description": "Human-readable exclusion summary for this control (empty string if no exclusions)" },
               "baselineStatus": { "type": "string", "enum": ["current", "versionDrift", "removed", "unknown"], "description": "current unless the report came from an older ScubaGear whose control ID the baseline has since re-versioned or removed" },
               "baselineNote": { "type": "string", "description": "Explains the version change or removal (empty when current)" },
-              "replacedBy": { "type": "string", "description": "Comma-separated current control IDs that replaced a removed control (empty when none)" }
+              "replacedBy": { "type": "string", "description": "Comma-separated current control IDs that replaced a removed control (empty when none)" },
+              "fixType": { "type": "string", "description": "Short category of the fix, e.g. 'Edit policy', 'Create policy', 'Approve or remove exclusion', 'Manual check' (empty for passing controls)" },
+              "fixSummary": { "type": "string", "description": "One-line diagnosis suitable for a gallery row (empty for passing controls)" },
+              "whyFailing": { "type": "string", "description": "Plain-text explanation, built without AI from the report and baseline, of why the control is not passing" },
+              "howToFix": { "type": "string", "description": "Plain-text numbered steps to resolve it, with ready-to-paste ScubaGear config where relevant" },
+              "quickWin": { "type": "boolean", "description": "True when ScubaGear says one config change would make the control pass" }
             }
           }
         },
